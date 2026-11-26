@@ -1,18 +1,23 @@
 
 <?php
+
 session_start();
+
 include("db.php");
+require_once("twig.php");
+require_once("csrf.php");
 
 $message = "";
 
-// Check login form
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    check_csrf();
 
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
     $captcha = filter_input(INPUT_POST, 'captcha', FILTER_VALIDATE_INT);
 
-    // Check CAPTCHA answer
+    // Check CAPTCHA
     if (!isset($_SESSION['captcha']) ||
         $captcha !== $_SESSION['captcha']) {
 
@@ -20,6 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     } else {
 
+        // Find user in database
         $sql = "SELECT * FROM PS5users WHERE username = ?";
 
         $stmt = $mysqli->prepare($sql);
@@ -29,6 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $result = $stmt->get_result();
         $user = $result->fetch_assoc();
 
+        // Verify password
         if ($user && password_verify($password, $user['password'])) {
 
             session_regenerate_id(true);
@@ -37,6 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['username'] = $user['username'];
 
             unset($_SESSION['captcha']);
+            unset($_SESSION['csrf_token']);
 
             header("Location: list-games.php");
             exit();
@@ -49,57 +57,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
-// Generate a new CAPTCHA question
+// Generate CAPTCHA question
 $num1 = random_int(1, 10);
 $num2 = random_int(1, 10);
 
 $_SESSION['captcha'] = $num1 + $num2;
-?>
 
-<!doctype html>
-<html lang="en">
-<head>
-    <title>PS5 Games Login</title>
-    <meta charset="UTF-8">
-</head>
+// Display Twig template
+echo $twig->render('login.html', [
 
-<body>
+    'message' => $message,
+    'num1' => $num1,
+    'num2' => $num2,
+    'csrf_token' => $_SESSION['csrf_token']
 
-<h1>PS5 Games Login</h1>
-
-<p><?=htmlspecialchars($message)?></p>
-
-<form method="POST">
-
-    Username:<br>
-    <input type="text" name="username" required>
-    <br><br>
-
-    Password:<br>
-    <input type="password" name="password" required>
-    <br><br>
-
-    Security Question:<br>
-
-    What is <?=$num1?> + <?=$num2?>?
-
-    <br>
-
-    <input type="number" name="captcha" required>
-
-    <br><br>
-
-    <button type="submit">Login</button>
-
-</form>
-
-<br>
-
-<a href="register.php">Create an Account</a>
-
-<br><br>
-
-<a href="list-games.php">Back to Games</a>
-
-</body>
-</html>
+]);
