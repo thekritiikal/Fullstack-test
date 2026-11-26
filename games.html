@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>PS5 Games Database</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1>PS5 Games Database</h1>
+
+{% if logged_in %}
+
+    <p>Welcome, {{ username }}</p>
+
+    <a href="logout.php">Logout</a>
+    |
+    <a href="add-games.php">Add New Game</a>
+
+{% else %}
+
+    <a href="login.php">Login</a>
+    |
+    <a href="register.php">Register</a>
+
+{% endif %}
+
+<br><br>
+
+<form method="GET">
+
+    Game Name:
+    <input type="text" name="name" id="gameSearch"
+    list="suggestions" value="{{ name }}">
+
+    <datalist id="suggestions"></datalist>
+
+    Minimum Rating:
+    <input type="number" name="rating"
+    min="0" max="10" value="{{ rating }}">
+
+    Released After or On:
+    <input type="date" name="date" value="{{ date }}">
+
+    <button type="submit">Search</button>
+
+    <a href="list-games.php">Reset</a>
+
+</form>
+
+<br>
+
+<p>{{ num_rows }} games found.</p>
+
+<table border="1">
+
+    <tr>
+        <th>Game Name</th>
+        <th>Description</th>
+        <th>Release Date</th>
+        <th>Rating</th>
+
+        {% if logged_in %}
+            <th>Actions</th>
+        {% endif %}
+    </tr>
+
+    {% for game in games %}
+
+    <tr>
+
+        <td>{{ game.game_name }}</td>
+        <td>{{ game.game_description }}</td>
+        <td>{{ game.released_date }}</td>
+        <td>{{ game.rating }}</td>
+
+        {% if logged_in %}
+
+        <td>
+            <a href="edit-games.php?id={{ game.game_id }}">Edit</a>
+
+            <form method="POST" action="delete-games.php"
+            onsubmit="return confirm('Delete this game?');">
+
+                <input type="hidden" name="csrf_token"
+                value="{{ csrf_token }}">
+
+                <input type="hidden" name="id"
+                value="{{ game.game_id }}">
+
+                <button type="submit">Delete</button>
+
+            </form>
+        </td>
+
+        {% endif %}
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+<script>
+
+document.getElementById("gameSearch").addEventListener("input", function() {
+
+    let name = this.value;
+
+    fetch("search-games.php?name=" + encodeURIComponent(name))
+    .then(response => response.json())
+    .then(games => {
+
+        let suggestions = document.getElementById("suggestions");
+
+        suggestions.innerHTML = "";
+
+        games.forEach(function(game) {
+
+            let option = document.createElement("option");
+            option.value = game;
+            suggestions.appendChild(option);
+
+        });
+
+    })
+    .catch(error => console.log(error));
+
+});
+
+</script>
+
+</body>
+</html>
