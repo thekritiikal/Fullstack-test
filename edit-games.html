@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Edit PS5 Game</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Edit PS5 Game</h1>
+
+<form method="POST">
+
+    <input type="hidden" name="csrf_token"
+    value="{{ csrf_token }}">
+
+    Game Name:<br>
+    <input type="text" name="game_name"
+    value="{{ game.game_name }}" maxlength="255" required>
+    <br><br>
+
+    Game Description:<br>
+    <textarea name="game_description" required>{{ game.game_description }}</textarea>
+    <br><br>
+
+    Release Date:<br>
+    <input type="date" name="released_date"
+    value="{{ game.released_date }}" required>
+    <br><br>
+
+    Rating (1-10):<br>
+    <input type="number" name="rating"
+    value="{{ game.rating }}" min="1" max="10" required>
+    <br><br>
+
+    <button type="submit">Update Game</button>
+
+</form>
+
+<br>
+<a href="list-games.php">Back to Games</a>
+
+</body>
+</html>

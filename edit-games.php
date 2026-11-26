@@ -53,6 +53,7 @@ if (!$game) {
 <head>
     <title>Edit PS5 Game</title>
     <meta charset="UTF-8">
+	<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
