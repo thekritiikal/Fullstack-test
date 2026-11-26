@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Add PS5 Game</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Add New PS5 Game</h1>
+
+<p>{{ message }}</p>
+
+<form method="POST" action="add-games.php">
+
+    <input type="hidden" name="csrf_token"
+    value="{{ csrf_token }}">
+
+    Game Name:<br>
+    <input type="text" name="game_name" maxlength="255" required>
+    <br><br>
+
+    Game Description:<br>
+    <textarea name="game_description" required></textarea>
+    <br><br>
+
+    Release Date:<br>
+    <input type="date" name="released_date" required>
+    <br><br>
+
+    Rating (1-10):<br>
+    <input type="number" name="rating" min="1" max="10" required>
+    <br><br>
+
+    <button type="submit">Add Game</button>
+
+</form>
+
+<br>
+<a href="list-games.php">Back to Games</a>
+
+</body>
+</html>
